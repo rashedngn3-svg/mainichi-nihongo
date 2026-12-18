@@ -7,7 +7,9 @@
 <meta name="claude:search" content="A Kumon-style Japanese study app with Bengali explanations: small-step worksheets with a 100% rule, spaced-repetition vocabulary cards, listening drills read aloud, and role-play conversation practice. Indigo and vermilion design with a bottom tab bar, made for daily JLPT N4 to N3 study on a phone. Also called a Japanese worksheet app, flashcards, or nihongo tutor.">
 <meta name="theme-color" content="#1d2a5c">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="毎日日本語">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -33,13 +35,17 @@ h2{font-size:24px;line-height:1.2;margin:22px 0 8px}
 <body>
 <style>
 header{background:var(--ind);color:#fff;padding:22px 16px 26px}
-header .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+header .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
 header h1{font:700 34px/1.05 'Zen Kaku Gothic New',sans-serif;margin:0}
 header p{margin:6px 0 0;opacity:.85}
 .hanko{width:74px;height:74px;border-radius:50%;background:var(--red);display:grid;place-items:center;font:700 15px/1.1 'Hind Siliguri';text-align:center;color:#fff}
 .hanko b{display:block;font-size:26px}
+.me{width:64px;height:64px;border-radius:50%;border:3px solid #fff;display:block}
+.banner{position:relative;border-radius:16px;overflow:hidden;margin:16px 0 4px;aspect-ratio:2/1;background:#1d2a5c}
+.banner img{width:100%;height:100%;object-fit:cover;display:block}
+.banner p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:24px 14px 10px;color:#fff;font-weight:700;font-size:18px;background:linear-gradient(transparent,rgba(0,0,0,.6))}
 </style>
-<header><div class="in"><div><h1>毎日日本語</h1><p>প্রতিদিন জাপানি · কুমনের মতো ছোট ধাপে</p></div><div class="hanko" id="streak"><div><b>0</b>দিন</div></div></div></header>
+<header><div class="in"><img class="me" src="avatar.png" alt=""><div><h1>毎日日本語</h1><p>প্রতিদিন জাপানি · কুমনের মতো ছোট ধাপে</p></div><div class="hanko" id="streak"><div><b>0</b>দিন</div></div></div></header>
 
 <style>
 nav{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom)}
@@ -183,7 +189,7 @@ function render(){navDraw();({home,sheet,words,listen,speak:speakV,stats})[view]
 function home(){const d=day(),due=queue().length;
  const t=[['words','শব্দ রিভিউ',`${bnNum(due)}টা কার্ড বাকি`,due===0&&d.words>0],['sheet','আজকের শিট',`${bnNum(d.sheet)} / ${bnNum(SHEETS_PER_DAY)}টা শেষ`,d.sheet>=SHEETS_PER_DAY],['listen','শোনার অনুশীলন',`${bnNum(d.listen)} / ৫টা বাক্য`,d.listen>=5],['speak','কথা বলা',`${bnNum(d.speak)} / ৬টা উত্তর`,d.speak>=6]];
  const n=t.filter(x=>x[3]).length;
- app.innerHTML=`<h2>আজকের কাজ · ${bnNum(n)}/৪</h2><div class="card tasks">${t.map(([v,a,b,ok])=>`<label class="${ok?'done':''}" data-go="${v}"><span class="dot">${ok?'✓':''}</span><span class="grow"><b>${a}</b><br><span class="mute">${b}</span></span><button class="alt" data-go="${v}">শুরু</button></label>`).join('')}</div>
+ app.innerHTML=`<div class="banner"><img src="banner.jpg" alt=""><p>আমার জাপানি যাত্রা · 毎日がんばろう！</p></div><h2>আজকের কাজ · ${bnNum(n)}/৪</h2><div class="card tasks">${t.map(([v,a,b,ok])=>`<label class="${ok?'done':''}" data-go="${v}"><span class="dot">${ok?'✓':''}</span><span class="grow"><b>${a}</b><br><span class="mute">${b}</span></span><button class="alt" data-go="${v}">শুরু</button></label>`).join('')}</div>
  ${(()=>{const ci=curIdx(),u=UNITS[ci],d=UNITS.filter(unitDone).length;return u?`<div class="card"><div class="row" style="justify-content:space-between"><b>লেভেল ${bnNum(u.lv)} · ${esc(LV[u.lv-1].n)}</b><span class="mute">${bnNum(d)}/${bnNum(UNITS.length)} অধ্যায়</span></div><p style="margin:4px 0 10px">এখন: ${esc(u.t)} · শিট ${bnNum((S.prog[u.id]||0)+1)}/${bnNum(u.need)}</p><div class="bar"><i style="width:${100*d/UNITS.length}%"></i></div><button class="red" style="margin-top:12px" data-u="${u.id}">পড়া চালিয়ে যাও</button></div>`:'<div class="card"><b>সব লেভেল শেষ! 🎉</b></div>'})()}
  <div class="row"><button class="alt" data-go="stats">অগ্রগতি দেখো</button></div>
  <p class="mute">নিয়ম: প্রতিটা শিটে ১০০% না হলে ভুলগুলো আবার করতে হবে। রোজ অল্প করে পড়ো, এক দিনও বাদ দিয়ো না।</p>`}
