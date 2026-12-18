@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>毎日日本語 — প্রতিদিন জাপানি</title>
+<meta name="claude:search" content="A Kumon-style Japanese study app with Bengali explanations: small-step worksheets with a 100% rule, spaced-repetition vocabulary cards, listening drills read aloud, and role-play conversation practice. Indigo and vermilion design with a bottom tab bar, made for daily JLPT N4 to N3 study on a phone. Also called a Japanese worksheet app, flashcards, or nihongo tutor.">
+<meta name="theme-color" content="#1d2a5c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10142a);--card:light-dark(#f3f4f9,#1a2040);--ink:light-dark(#141a33,#eef0fa);--mute:light-dark(#5a6184,#a7acc8);--ind:#1d2a5c;--red:#e63b2e;--ok:light-dark(#1f7a4d,#5fd39a);--bad:light-dark(#c62f24,#ff7a6e);--line:light-dark(#dfe2ee,#2c3463)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Hind Siliguri','Zen Kaku Gothic New',sans-serif;overflow-x:clip;padding-bottom:84px}
+.jp{font-family:'Zen Kaku Gothic New',sans-serif}
+button,input,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 18px;background:var(--ind);color:#fff;font-weight:600}
+button.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+button.red{background:var(--red)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,textarea{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:0 16px}
+h2{font-size:24px;line-height:1.2;margin:22px 0 8px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mute{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--ind);color:#fff;padding:22px 16px 26px}
+header .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+header h1{font:700 34px/1.05 'Zen Kaku Gothic New',sans-serif;margin:0}
+header p{margin:6px 0 0;opacity:.85}
+.hanko{width:74px;height:74px;border-radius:50%;background:var(--red);display:grid;place-items:center;font:700 15px/1.1 'Hind Siliguri';text-align:center;color:#fff}
+.hanko b{display:block;font-size:26px}
+</style>
+<header><div class="in"><div><h1>毎日日本語</h1><p>প্রতিদিন জাপানি · কুমনের মতো ছোট ধাপে</p></div><div class="hanko" id="streak"><div><b>0</b>দিন</div></div></div></header>
+
+<style>
+nav{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;color:var(--mute);border-radius:0;min-height:64px;padding:4px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button span{font:700 20px/1 'Zen Kaku Gothic New'}
+nav button[aria-current=page]{color:var(--red)}
+.tasks label{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tasks label:last-child{border:0}
+.tasks .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:14px}
+.tasks .done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.tasks .grow{flex:1}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:var(--card);border-radius:14px;padding:14px}
+.stat b{display:block;font-size:30px;line-height:1.1}
+</style>
+<main id="app"></main>
+
+<style>
+.q{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.q .n{font-weight:700;color:var(--mute)}
+.q .p{font-size:19px}
+.q.ok input{border-color:var(--ok);background:light-dark(#eaf7f0,#13301f)}
+.q.bad input{border-color:var(--bad)}
+.q .fb{grid-column:2;font-size:14px}
+.q.ok .fb{color:var(--ok)}.q.bad .fb{color:var(--bad)}
+.explain{white-space:pre-wrap}
+.flash{text-align:center;padding:30px 16px}
+.flash .big{font:700 52px/1.2 'Zen Kaku Gothic New'}
+.flash .kana{font-size:24px;margin-top:6px}
+.flash .bn{font-size:22px;font-weight:600;margin-top:4px}
+.choice{display:grid;gap:8px;margin-top:10px}
+.choice button{text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:10px 14px;height:auto}
+.choice button.ok{border-color:var(--ok);background:light-dark(#eaf7f0,#13301f)}
+.choice button.bad{border-color:var(--bad)}
+.chat{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.msg{max-width:88%;padding:10px 14px;border-radius:14px;white-space:pre-wrap}
+.me{align-self:flex-end;background:var(--ind);color:#fff}
+.ai{align-self:flex-start;background:var(--card)}
+.ai .fix{margin-top:6px;font-size:14px;color:var(--red)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.chips button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.hist{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.hist div{aspect-ratio:1;border-radius:8px;background:var(--line);display:grid;place-items:center;font-size:12px}
+.hist .h1{background:light-dark(#f7b8b2,#7a2a24)}.hist .h2{background:var(--red);color:#fff}
+.lvl summary{display:flex;gap:12px;align-items:center;cursor:pointer;list-style:none}.lvl summary::-webkit-details-marker{display:none}.lvn{width:40px;height:40px;border-radius:50%;background:var(--ind);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}.lvl .grow,.unit .grow{flex:1}.unit{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);margin-top:8px;font-weight:500;height:auto;padding:8px 12px}.unit.now{border-color:var(--red);border-width:2px}.unit.ok span:first-child{color:var(--ok)}.unit[aria-disabled]{opacity:.55}.chips button:disabled{opacity:.5}.choice button.on{border-color:var(--ind);border-width:2px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:9;max-width:90vw}
+</style>
+<nav id="nav"></nav>
+<script src="curriculum.js"></script>
+<script src="content.js"></script>
+<script>
+{
+// ---------- Data ----------
+const BUILT=[
+{id:'b1',title:'কানজি রিভিউ ১',explain:'কানজির পড়া হিরাগানায় লেখো। রোমাজিতে লিখলেও চলবে, অ্যাপ নিজেই হিরাগানায় বদলে নেবে।\n\n起 お(きる) ওঠা · 送 おく(る) পাঠানো · 物 もの জিনিস · 忙 いそが(しい) ব্যস্ত · 行 い(く) যাওয়া · 来 く(る) আসা · 休 やす(む) বিশ্রাম · 読 よ(む) পড়া',items:[['起きる',['おきる']],['送る',['おくる']],['買い物',['かいもの']],['忙しい',['いそがしい']],['行く',['いく']],['来る',['くる']],['休む',['やすむ']],['読む',['よむ']]]},
+{id:'b2',title:'た-রূপ ১: নিয়ম',explain:'た-রূপ মানে সাধারণ অতীত। て-রূপের て→た, で→だ করলেই হয়।\n\nう・つ・る → った (かう→かった)\nむ・ぶ・ぬ → んだ (よむ→よんだ)\nく → いた (かく→かいた) · ぐ → いだ (いそぐ→いそいだ)\nす → した (はなす→はなした)\nる-ক্রিয়া: る→た (たべる→たべた)\nব্যতিক্রম: いく→いった · する→した · くる→きた',items:[['かう →',['かった']],['まつ →',['まった']],['かえる (বাড়ি ফেরা) →',['かえった']],['よむ →',['よんだ']],['あそぶ →',['あそんだ']],['しぬ →',['しんだ']],['かく →',['かいた']],['いそぐ →',['いそいだ']],['はなす →',['はなした']],['たべる →',['たべた']]]},
+{id:'b3',title:'た-রূপ ২: অনুশীলন',explain:'আগের শিটের নিয়ম মনে রেখে た-রূপ বানাও। ব্যতিক্রমগুলো খেয়াল করো: いく→いった, くる→きた।',items:[['いく →',['いった']],['くる →',['きた']],['する →',['した']],['みる →',['みた']],['のむ →',['のんだ']],['やすむ →',['やすんだ']],['おきる →',['おきた']],['ねる →',['ねた']],['きく →',['きいた']],['およぐ →',['およいだ']]]},
+{id:'b4',title:'〜たことがあります (কখনো করেছি)',explain:'কোনো অভিজ্ঞতা বলতে নিয়ম: ক্রিয়ার た-রূপ + ことがあります।\nすしを たべた ことが あります = আমি সুশি খেয়েছি (কখনো)।\nকখনো করোনি বলতে: 〜たことがありません।\n\nখালি জায়গায় শুধু ক্রিয়ার た-রূপ লেখো (শেষ প্রশ্ন ছাড়া)।',items:[['すしを（たべる）ことがあります',['たべた']],['ふじさんに（のぼる）ことがあります',['のぼった']],['にほんの えいがを（みる）ことがあります',['みた']],['しんかんせんに（のる）ことがあります',['のった']],['おさけを（のむ）ことがあります',['のんだ']],['きょうとへ（いく）ことがあります',['いった']],['আমি কখনো হোক্কাইদো যাইনি: ほっかいどうへ ___',['いったことがありません','行ったことがありません']]]},
+{id:'b5',title:'あげる・くれる・もらう',explain:'দেওয়া-নেওয়ার তিনটা ক্রিয়া:\nあげる = আমি (বা আমার দিক) অন্যকে দিই\nくれる = অন্য কেউ আমাকে দেয়\nもらう = আমি পাই (〜に / 〜から もらう)\n\nঅতীত রূপে উত্তর দাও (〜ました)।',items:[['わたしは ともだちに はなを（　）。(আমি বন্ধুকে ফুল দিলাম)',['あげました','あげた']],['ともだちが わたしに はなを（　）。(বন্ধু আমাকে ফুল দিল)',['くれました','くれた']],['わたしは せんせいに ほんを（　）。(শিক্ষকের কাছ থেকে বই পেলাম)',['もらいました','もらった']],['ははが わたしに とけいを（　）。(মা আমাকে ঘড়ি দিলেন)',['くれました','くれた']],['わたしは いもうとに おかしを（　）。(বোনকে মিষ্টি দিলাম)',['あげました','あげた']],['わたしは ちちに プレゼントを（　）。(বাবার কাছ থেকে উপহার পেলাম)',['もらいました','もらった']]]},
+{id:'b6',title:'কানজি রিভিউ ২',explain:'পড়া হিরাগানায় লেখো।\n食 た(べる) · 飲 の(む) · 見 み(る) · 聞 き(く) · 書 か(く) · 話 はな(す) · 買 か(う) · 映画 えいが · 友達 ともだち · 駅 えき',items:[['食べる',['たべる']],['飲む',['のむ']],['見る',['みる']],['聞く',['きく']],['書く',['かく']],['話す',['はなす']],['買う',['かう']],['映画',['えいが']],['友達',['ともだち']],['駅',['えき']]]},
+{id:'b7',title:'ない-রূপ (না-বাচক সাধারণ রূপ)',explain:'বন্ধুর সাথে কথায় "করি না" বলতে ない-রূপ:\nう-ক্রিয়া: শেষের う-ধ্বনি → あ-ধ্বনি + ない (のむ→のまない, かく→かかない)\nう দিয়ে শেষ হলে → わない (かう→かわない)\nる-ক্রিয়া: る→ない (たべる→たべない)\nব্যতিক্রম: する→しない · くる→こない · ある→ない',items:[['かう →',['かわない']],['いく →',['いかない']],['のむ →',['のまない']],['たべる →',['たべない']],['みる →',['みない']],['する →',['しない']],['くる →',['こない']],['ある →',['ない']],['まつ →',['またない']],['はなす →',['はなさない']]]},
+{id:'b8',title:'〜たり〜たりします',explain:'কয়েকটা কাজের উদাহরণ দিতে: た-রূপ + り, ~たり ~たり します।\nやすみの ひは ほんを よんだり、えいがを みたり します।\n(ছুটির দিনে বই পড়ি, সিনেমা দেখি, এইসব করি।)\n\nদুটো ক্রিয়া দিয়ে 〜たり〜たり অংশটা লেখো, স্পেস না দিলেও চলবে।',items:[['よむ / みる →',['よんだりみたり']],['そうじする / せんたくする →',['そうじしたりせんたくしたり']],['うたう / おどる →',['うたったりおどったり']],['たべる / のむ →',['たべたりのんだり']],['あるく / はしる →',['あるいたりはしったり']]]}
+];
+const VOCAB=[['買い物','かいもの','কেনাকাটা'],['先週','せんしゅう','গত সপ্তাহ'],['忙しい','いそがしい','ব্যস্ত'],['駅','えき','স্টেশন'],['起きる','おきる','ঘুম থেকে ওঠা'],['送る','おくる','পাঠানো'],['休む','やすむ','বিশ্রাম/ছুটি নেওয়া'],['遊ぶ','あそぶ','খেলা/ঘুরে বেড়ানো'],['映画','えいが','সিনেমা'],['友達','ともだち','বন্ধু'],['昨日','きのう','গতকাল'],['明日','あした','আগামীকাল'],['毎日','まいにち','প্রতিদিন'],['仕事','しごと','কাজ'],['天気','てんき','আবহাওয়া'],['高い','たかい','দামি/উঁচু'],['安い','やすい','সস্তা'],['近い','ちかい','কাছে'],['遠い','とおい','দূরে'],['準備','じゅんび','প্রস্তুতি'],['急ぐ','いそぐ','তাড়াহুড়ো করা'],['届ける','とどける','পৌঁছে দেওয়া'],['経験','けいけん','অভিজ্ঞতা'],['安心する','あんしんする','নিশ্চিন্ত হওয়া'],['心配','しんぱい','দুশ্চিন্তা'],['予約','よやく','বুকিং'],['説明','せつめい','ব্যাখ্যা'],['連絡','れんらく','যোগাযোগ'],['約束','やくそく','প্রতিশ্রুতি/অ্যাপয়েন্টমেন্ট'],['遅れる','おくれる','দেরি হওয়া'],['間に合う','まにあう','সময়মতো পৌঁছানো'],['集める','あつめる','জড়ো করা'],['決める','きめる','ঠিক করা'],['調べる','しらべる','খুঁজে দেখা'],['続ける','つづける','চালিয়ে যাওয়া'],['始める','はじめる','শুরু করা'],['運ぶ','はこぶ','বয়ে নেওয়া'],['壊れる','こわれる','ভেঙে যাওয়া'],['汚い','きたない','নোংরা'],['珍しい','めずらしい','দুর্লভ'],['大切','たいせつ','গুরুত্বপূর্ণ'],['必要','ひつよう','প্রয়োজন'],['都合','つごう','সুবিধা (সময়ের)'],['趣味','しゅみ','শখ'],['会議','かいぎ','মিটিং'],['受付','うけつけ','রিসেপশন'],['引っ越す','ひっこす','বাসা বদলানো'],['生活','せいかつ','জীবনযাপন'],['習慣','しゅうかん','অভ্যাস'],['意見','いけん','মতামত'],['理由','りゆう','কারণ']];
+const LISTEN=[['あしたは あめが ふるそうです。','শুনেছি কাল বৃষ্টি হবে।','কাল রোদ উঠবে।','আজ বৃষ্টি হচ্ছে।'],['えきまで どのくらい かかりますか。','স্টেশন পর্যন্ত কত সময় লাগে?','স্টেশন কোথায়?','স্টেশনে যেতে কত টাকা লাগে?'],['すみません、もう いちど いって ください。','দুঃখিত, আরেকবার বলুন।','দুঃখিত, আস্তে বলুন।','দুঃখিত, আমি বুঝেছি।'],['しごとが おわったら、でんわします。','কাজ শেষ হলে ফোন করব।','কাজের আগে ফোন করব।','কাজ শেষ, ফোন কোরো না।'],['この みせは やすくて おいしいです。','এই দোকানটা সস্তা আর সুস্বাদু।','এই দোকানটা দামি কিন্তু সুস্বাদু।','এই দোকানটা বন্ধ।'],['きのう ともだちと えいがを みました。','গতকাল বন্ধুর সাথে সিনেমা দেখেছি।','কাল বন্ধুর সাথে সিনেমা দেখব।','গতকাল একা সিনেমা দেখেছি।'],['にほんごが すこし わかります。','একটু জাপানি বুঝি।','জাপানি একদম বুঝি না।','জাপানি ভালো বুঝি।'],['よやくを したいんですが。','বুকিং করতে চাই।','বুকিং বাতিল করতে চাই।','বুকিং করা আছে।'],['でんしゃが おくれて、かいぎに まにあいませんでした。','ট্রেন দেরি করায় মিটিংয়ে সময়মতো পৌঁছাতে পারিনি।','ট্রেন দেরি করলেও মিটিংয়ে পৌঁছেছি।','মিটিং দেরিতে শুরু হয়েছে।'],['せんせいに ほんを もらいました。','শিক্ষকের কাছ থেকে বই পেয়েছি।','শিক্ষককে বই দিয়েছি।','শিক্ষক বই কিনেছেন।'],['ここで しゃしんを とっても いいですか。','এখানে ছবি তুলতে পারি?','এখানে ছবি তোলা নিষেধ।','এখানে ছবি আছে?'],['まどを あけても いいですか。','জানালা খুলতে পারি?','জানালা বন্ধ করুন।','জানালা খোলা আছে।'],['ちょっと まって ください。','একটু অপেক্ষা করুন।','একটু তাড়াতাড়ি করুন।','আর অপেক্ষা করব না।'],['この でんしゃは しんじゅくに とまりますか。','এই ট্রেন কি শিনজুকুতে থামে?','এই ট্রেন কি শিনজুকু থেকে আসে?','শিনজুকু কত দূরে?'],['レシートは いりますか。','রসিদ লাগবে কি?','ব্যাগ লাগবে কি?','কার্ডে দেবেন?'],['ふくろに いれますか。','ব্যাগে ভরে দেব?','ব্যাগ কিনবেন?','ব্যাগ কোথায়?'],['あたためますか。','গরম করে দেব?','ঠান্ডা লাগছে?','গরম লাগছে?'],['きょうは さむいですね。','আজ শীত পড়েছে, তাই না?','আজ গরম, তাই না?','কাল শীত পড়বে।'],['しゅうまつは なにを しましたか。','সপ্তাহান্তে কী করেছ?','সপ্তাহান্তে কী করবে?','সপ্তাহান্ত কবে?'],['すみません、みちに まよいました。','দুঃখিত, পথ হারিয়ে ফেলেছি।','দুঃখিত, দেরি হয়ে গেছে।','দুঃখিত, পথ জানি না বলবেন?'],['かいぎは ２じからです。','মিটিং ২টা থেকে।','মিটিং ২টা পর্যন্ত।','মিটিং ২ ঘণ্টা।'],['もう すこし ゆっくり はなして ください。','আরেকটু আস্তে বলুন।','আরেকটু জোরে বলুন।','আরেকটু তাড়াতাড়ি বলুন।'],['ここに なまえと じゅうしょを かいて ください。','এখানে নাম আর ঠিকানা লিখুন।','এখানে নাম আর ফোন নম্বর লিখুন।','এখানে সই করুন।'],['にもつが とどきました。','পার্সেল পৌঁছেছে।','পার্সেল পাঠিয়েছি।','পার্সেল হারিয়েছে।'],['ごみは あさ ８じまでに だして ください。','ময়লা সকাল ৮টার মধ্যে বের করুন।','ময়লা রাত ৮টায় বের করুন।','ময়লা ফেলবেন না।'],['あしたは やすみなので、ゆっくり ねます。','কাল ছুটি, তাই আরাম করে ঘুমাব।','কাল কাজ আছে, তাই তাড়াতাড়ি ঘুমাব।','আজ ছুটি ছিল।'],['にほんに きて どのくらいですか。','জাপানে এসেছ কতদিন হলো?','জাপানে কতদিন থাকবে?','জাপান কতদূর?'],['しごとは なんじに おわりますか。','কাজ কয়টায় শেষ হয়?','কাজ কয়টায় শুরু হয়?','কাজ কোথায়?'],['でんきを けして ください。','লাইট নিভিয়ে দিন।','লাইট জ্বালিয়ে দিন।','বিদ্যুৎ চলে গেছে।'],['おさきに しつれいします。','আগে বিদায় নিচ্ছি (অফিস থেকে)।','আগে আসার জন্য দুঃখিত।','আপনি আগে যান।']];
+const SCENES=['কোনবিনিতে কেনাকাটা','স্টেশনে পথ জিজ্ঞেস করা','রেস্টুরেন্টে অর্ডার দেওয়া','অফিসে নিজের পরিচয় দেওয়া','সিটি অফিসে ঠিকানা বদল','বন্ধুর সাথে ছুটির পরিকল্পনা'];
+const DIALOGS={'কোনবিনিতে কেনাকাটা':[['店員','いらっしゃいませ。','স্বাগতম।'],['あなた','すみません、これ ください。','মাফ করবেন, এটা দিন।'],['店員','おべんとう、あたためますか。','বেন্তো গরম করে দেব?'],['あなた','はい、おねがいします。','হ্যাঁ, দয়া করে।'],['店員','ふくろは ごりようですか。','ব্যাগ লাগবে?'],['あなた','いいえ、だいじょうぶです。','না, লাগবে না।'],['店員','５８０えんです。','৫৮০ ইয়েন।'],['あなた','カードで おねがいします。','কার্ডে দিচ্ছি।']],
+'স্টেশনে পথ জিজ্ঞেস করা':[['あなた','すみません、しぶやへ いきたいんですが。','মাফ করবেন, শিবুয়া যেতে চাই।'],['駅員','やまのてせんに のって ください。','ইয়ামানোতে লাইনে উঠুন।'],['あなた','なんばんせんですか。','কত নম্বর প্ল্যাটফর্ম?'],['駅員','３ばんせんです。','৩ নম্বর প্ল্যাটফর্ম।'],['あなた','どのくらい かかりますか。','কতক্ষণ লাগবে?'],['駅員','１５ふんぐらいです。','প্রায় ১৫ মিনিট।'],['あなた','ありがとう ございました。','অনেক ধন্যবাদ।']],
+'রেস্টুরেন্টে অর্ডার দেওয়া':[['店員','なんめいさまですか。','কতজন?'],['あなた','ふたりです。','দুজন।'],['店員','ごちゅうもんは おきまりですか。','অর্ডার ঠিক করেছেন?'],['あなた','この ラーメンを ふたつ ください。','এই রামেন দুটো দিন।'],['あなた','ぶたにくは はいって いますか。','এতে কি শূকরের মাংস আছে?'],['店員','はい、はいって います。','হ্যাঁ, আছে।'],['あなた','じゃ、やさいの ラーメンに します。','তাহলে সবজির রামেন নেব।'],['あなた','おかいけい おねがいします。','বিল দিন, দয়া করে।']],
+'অফিসে নিজের পরিচয় দেওয়া':[['あなた','はじめまして。ラヒムと もうします。','প্রথম পরিচয়। আমার নাম রাহিম।'],['あなた','バングラデシュから まいりました。','বাংলাদেশ থেকে এসেছি।'],['あなた','きょうから こちらで はたらく ことに なりました。','আজ থেকে এখানে কাজ শুরু করছি।'],['あなた','わからない ことが おおいですが、がんばります。','অনেক কিছু জানি না, তবে চেষ্টা করব।'],['あなた','どうぞ よろしく おねがいいたします。','আপনাদের সহযোগিতা চাই।'],['上司','よろしく。わからない ことは なんでも きいてね。','স্বাগতম। যা না বোঝো জিজ্ঞেস কোরো।']],
+'সিটি অফিসে ঠিকানা বদল':[['あなた','すみません、じゅうしょの へんこうを したいんですが。','মাফ করবেন, ঠিকানা পরিবর্তন করতে চাই।'],['職員','ざいりゅうカードを おもちですか。','রেসিডেন্স কার্ড আছে?'],['あなた','はい、これです。','হ্যাঁ, এই যে।'],['職員','こちらの ようしに ごきにゅう ください。','এই ফর্মটা পূরণ করুন।'],['あなた','ここには なにを かきますか。','এখানে কী লিখব?'],['職員','あたらしい じゅうしょを かいて ください。','নতুন ঠিকানা লিখুন।'],['職員','ばんごうで およびしますので、おまち ください。','নম্বর ধরে ডাকব, অপেক্ষা করুন।']],
+'বন্ধুর সাথে ছুটির পরিকল্পনা':[['ともだち','こんどの れんきゅう、なにか よてい ある？','এবারের লম্বা ছুটিতে কোনো পরিকল্পনা আছে?'],['あなた','まだ きめて ない。どこか いきたいな。','এখনো ঠিক করিনি। কোথাও যেতে চাই।'],['ともだち','きょうとは どう？','কিয়োটো কেমন হয়?'],['あなた','いいね！ いちど いって みたかったんだ。','দারুণ! একবার যেতে চেয়েছিলাম।'],['ともだち','じゃ、しんかんせんを よやくしようか。','তাহলে শিনকানসেন বুক করি?'],['あなた','うん、ホテルは わたしが さがすよ。','হ্যাঁ, হোটেল আমি খুঁজব।']]};
+const IV=[0,1,3,7,14,30,60],NEW_PER_DAY=10,SHEETS_PER_DAY=5;
+
+// ---------- Helpers ----------
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return today(new Date(y,m-1,d+n))};
+const bnNum=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+
+// romaji -> hiragana
+const RM={};
+{const V='aiueo',rows={'':'あいうえお',k:'かきくけこ',s:'さしすせそ',t:'たちつてと',n:'なにぬねの',h:'はひふへほ',m:'まみむめも',r:'らりるれろ',g:'がぎぐげご',z:'ざじずぜぞ',d:'だぢづでど',b:'ばびぶべぼ',p:'ぱぴぷぺぽ'};
+for(const c in rows)for(let i=0;i<5;i++)RM[c+V[i]]=rows[c][i];
+Object.assign(RM,{ya:'や',yu:'ゆ',yo:'よ',wa:'わ',wo:'を',shi:'し',chi:'ち',tsu:'つ',fu:'ふ',ji:'じ',si:'し',ti:'ち',tu:'つ',hu:'ふ',zi:'じ',di:'ぢ',du:'づ',sha:'しゃ',shu:'しゅ',sho:'しょ',she:'しぇ',cha:'ちゃ',chu:'ちゅ',cho:'ちょ',ja:'じゃ',ju:'じゅ',jo:'じょ',je:'じぇ','-':'ー'});
+for(const c of 'kgnhbpmr'){const i=RM[c+'i'];RM[c+'ya']=i+'ゃ';RM[c+'yu']=i+'ゅ';RM[c+'yo']=i+'ょ'}}
+function r2h(s){s=s.toLowerCase();let o='',i=0;while(i<s.length){const c=s[i],n=s[i+1];
+ if(c===n&&/[bcdfghjkmpqrstvwxz]/.test(c)){o+='っ';i++;continue}
+ if(c==='n'&&n==='n'&&!/[aiueoy]/.test(s[i+2]||'')){o+='ん';i+=2;continue}
+ if(c==='n'&&(n===undefined||!/[aiueoy]/.test(n))){o+='ん';i++;continue}
+ let hit=0;for(const L of[3,2,1]){const p=s.substr(i,L);if(RM[p]){o+=RM[p];i+=L;hit=1;break}}
+ if(!hit){o+=c;i++}}return o}
+const norm=s=>{s=String(s||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[\s　。、．，,.!！?？・「」()（）]/g,'');if(/[a-z]/i.test(s))s=r2h(s);return s.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))};
+
+const loose=s=>s.replace(/は/g,'わ').replace(/を/g,'お').replace(/へ/g,'え').replace(/ー/g,'');
+const eq=(a,v)=>{const x=norm(a),y=norm(v);return x===y||(/[a-z]/i.test(v)&&loose(x)===loose(y))};
+// ---------- State ----------
+const KEY='mainichi-nihongo-v2';
+const blank=()=>({v:2,prog:{},gen:{},done:[],words:{},extra:[],newDay:{date:'',n:0},days:{},streak:{last:'',count:0},updated:0});
+let S=blank();
+try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l&&l.v===2)S=Object.assign(blank(),l);else{const o=JSON.parse(localStorage.getItem('mainichi-nihongo-v1')||'null');if(o&&o.v===1)Object.assign(S,{words:o.words||{},extra:o.extra||[],days:o.days||{},streak:o.streak||S.streak,newDay:o.newDay||S.newDay})}}catch(e){}
+let docRef=null,saving=false,pending=false,saveT;
+function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(flush,800)}
+async function flush(){if(!docRef)return;if(saving){pending=true;return}saving=true;try{await docRef.set(JSON.parse(JSON.stringify(S)))}catch(e){}saving=false;if(pending){pending=false;flush()}}
+function day(){const t=today();return S.days[t]||(S.days[t]={sheet:0,words:0,listen:0,speak:0})}
+function mark(kind,n=1){day()[kind]+=n;const t=today();if(S.streak.last!==t){S.streak.count=S.streak.last===addDays(t,-1)?S.streak.count+1:1;S.streak.last=t}save();head()}
+function head(){const live=S.streak.last===today()||S.streak.last===addDays(today(),-1);$('streak').innerHTML=`<div><b>${bnNum(live?S.streak.count:0)}</b>দিন</div>`}
+
+// ---------- Capabilities ----------
+let sample=null,tts=null,dict=null;
+(async()=>{try{if(!window.claude?.use)return;
+ claude.use('sample').then(x=>{sample=x;if(view==='sheet'||view==='speak')render()});
+ claude.use('tts').then(x=>{tts=x});
+ claude.use('dictation').then(x=>{dict=x;if(view==='speak')render()});
+ const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+ if(!db||!user)return;const id=await user.id();if(!id)return;
+ docRef=db.doc('data/users/'+id+'/progress');
+ const snap=await docRef.get();
+ if(snap.exists){const r=snap.data();if(r&&r.v===2&&(r.updated||0)>=(S.updated||0)){S=Object.assign(blank(),JSON.parse(JSON.stringify(r)));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}head();render()}else flush()}
+ else if(S.updated)flush();
+}catch(e){}})();
+async function speak(text,rate=1){try{if(tts){await tts.speak(text,{language:'ja',rate});return}}catch(e){}
+ try{const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=rate;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('এখানে অডিও চালানো যাচ্ছে না')}}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+
+// ---------- Views ----------
+let view='home';
+const TABS=[['home','今','আজ'],['sheet','紙','পাঠ'],['words','語','শব্দ'],['listen','耳','শোনা'],['speak','話','বলা']];
+function navDraw(){$('nav').innerHTML=TABS.map(([k,j,b])=>`<button data-v="${k}" ${view===k?'aria-current="page"':''}><span>${j}</span>${b}</button>`).join('')}
+function go(v){view=v;try{history.replaceState(null,'','#'+v)}catch(e){}render();scrollTo(0,0)}
+const app=$('app');
+function render(){navDraw();({home,sheet,words,listen,speak:speakV,stats})[view]()}
+
+// Home
+function home(){const d=day(),due=queue().length;
+ const t=[['words','শব্দ রিভিউ',`${bnNum(due)}টা কার্ড বাকি`,due===0&&d.words>0],['sheet','আজকের শিট',`${bnNum(d.sheet)} / ${bnNum(SHEETS_PER_DAY)}টা শেষ`,d.sheet>=SHEETS_PER_DAY],['listen','শোনার অনুশীলন',`${bnNum(d.listen)} / ৫টা বাক্য`,d.listen>=5],['speak','কথা বলা',`${bnNum(d.speak)} / ৬টা উত্তর`,d.speak>=6]];
+ const n=t.filter(x=>x[3]).length;
+ app.innerHTML=`<h2>আজকের কাজ · ${bnNum(n)}/৪</h2><div class="card tasks">${t.map(([v,a,b,ok])=>`<label class="${ok?'done':''}" data-go="${v}"><span class="dot">${ok?'✓':''}</span><span class="grow"><b>${a}</b><br><span class="mute">${b}</span></span><button class="alt" data-go="${v}">শুরু</button></label>`).join('')}</div>
+ ${(()=>{const ci=curIdx(),u=UNITS[ci],d=UNITS.filter(unitDone).length;return u?`<div class="card"><div class="row" style="justify-content:space-between"><b>লেভেল ${bnNum(u.lv)} · ${esc(LV[u.lv-1].n)}</b><span class="mute">${bnNum(d)}/${bnNum(UNITS.length)} অধ্যায়</span></div><p style="margin:4px 0 10px">এখন: ${esc(u.t)} · শিট ${bnNum((S.prog[u.id]||0)+1)}/${bnNum(u.need)}</p><div class="bar"><i style="width:${100*d/UNITS.length}%"></i></div><button class="red" style="margin-top:12px" data-u="${u.id}">পড়া চালিয়ে যাও</button></div>`:'<div class="card"><b>সব লেভেল শেষ! 🎉</b></div>'})()}
+ <div class="row"><button class="alt" data-go="stats">অগ্রগতি দেখো</button></div>
+ <p class="mute">নিয়ম: প্রতিটা শিটে ১০০% না হলে ভুলগুলো আবার করতে হবে। রোজ অল্প করে পড়ো, এক দিনও বাদ দিয়ো না।</p>`}
+
+// Stats
+function stats(){const learned=Object.values(S.words).filter(w=>w.box>=3).length,seen=Object.keys(S.words).length,days=Object.keys(S.days).length;
+ const cells=[];for(let i=27;i>=0;i--){const t=addDays(today(),-i),x=S.days[t],sc=x?x.sheet+x.listen+x.speak+(x.words?1:0):0;cells.push(`<div class="${sc>=8?'h2':sc>0?'h1':''}" title="${t}">${bnNum(+t.slice(8))}</div>`)}
+ const first=S.done.length?Math.round(S.done.reduce((a,d)=>a+d.score,0)/S.done.length):0;
+ app.innerHTML=`<h2>অগ্রগতি</h2><div class="stats"><div class="stat"><b>${bnNum(S.done.length)}</b>শিট শেষ</div><div class="stat"><b>${bnNum(learned)}</b>শব্দ মনে আছে <span class="mute">(দেখা ${bnNum(seen)})</span></div><div class="stat"><b>${bnNum(first)}%</b>প্রথমবারে ঠিক</div><div class="stat"><b>${bnNum(days)}</b>দিন পড়েছ</div></div>
+ <h2>শেষ ২৮ দিন</h2><div class="hist">${cells.join('')}</div>
+ <h2>শেষ শিটগুলো</h2><div class="card">${S.done.slice(-8).reverse().map(d=>`<div class="row" style="justify-content:space-between;padding:6px 0"><span>${esc(d.title)}</span><span class="mute">${esc(d.date)} · ${bnNum(d.score)}% · ${bnNum(d.tries)} বার</span></div>`).join('')||'<span class="mute">এখনো কোনো শিট শেষ হয়নি।</span>'}</div>
+ <details class="card"><summary>ব্যাকআপ / রিসেট</summary><p class="mute">ব্যাকআপ কপি করে রেখে দাও, অন্য ফোনে পেস্ট করে আনতে পারবে।</p><div class="row"><button class="alt" id="bk">ব্যাকআপ কপি</button><button class="alt" id="rs">ব্যাকআপ পেস্ট করে আনো</button></div><textarea id="bt" rows="3" style="margin-top:8px" placeholder="এখানে ব্যাকআপ পেস্ট করো"></textarea></details>`}
+
+// Lessons: 15 levels, strict order
+const LV=CUR.levels,UNITS=[];LV.forEach((lv,i)=>lv.u.forEach(u=>{u.lv=i+1;const c=window.CONTENT&&CONTENT[u.id];if(c&&!u.b){u.b=c;u.need=c.length}UNITS.push(u)}));
+const BY=Object.fromEntries(BUILT.map(s=>[s.id,s]));window.BUILT_SHEETS=BY;
+const unitDone=u=>(S.prog[u.id]||0)>=u.need;
+const curIdx=()=>{const i=UNITS.findIndex(u=>!unitDone(u));return i<0?UNITS.length:i};
+const isOpen=u=>UNITS.indexOf(u)<=curIdx();
+const sheetsOf=u=>u.b?u.b:u.key?[BY[u.key]]:(S.gen[u.id]||[]);
+let sel=null,run=null;
+function openUnit(u){if(!isOpen(u))return toast('আগের অধ্যায় শেষ করো, তারপর এটা খুলবে 🔒');sel={u,k:Math.min(S.prog[u.id]||0,u.need-1)};run=null;view='sheet';render();scrollTo(0,0)}
+function startSheet(sh,key){run={key,sh,ans:sh.items.map(()=>''),ok:sh.items.map(()=>false),wrong:sh.items.map(()=>0),tries:0,checked:false}}
+function sheet(){if(!sel)return lessonMap();const {u,k}=sel,lv=LV[u.lv-1],sh=sheetsOf(u)[k],cur=UNITS.indexOf(u)===curIdx(),p=S.prog[u.id]||0;
+ const top=`<p style="margin:16px 0 0"><button class="alt" id="back">← সব লেভেল</button></p><h2>${esc(u.t)}</h2><p class="mute">লেভেল ${bnNum(u.lv)} · ${esc(lv.n)} · শিট ${bnNum(k+1)}/${bnNum(u.need)} · আজ ${bnNum(day().sheet)}/${bnNum(SHEETS_PER_DAY)}</p>
+ ${u.need>1?`<div class="chips">${Array.from({length:u.need},(_,i)=>{const ok=i<p||unitDone(u),can=ok||(cur&&i===p);return`<button data-k="${i}" class="${i===k?'on':''}" ${can?'':'disabled'}>${can?'':'🔒 '}শিট ${bnNum(i+1)}${ok?' ✓':''}</button>`}).join('')}</div>`:''}`;
+ if(!sh){app.innerHTML=top+`<div class="card"><p>এই শিটটা পাওয়া যাচ্ছে না। পাতাটা আবার খোলো।</p></div>`;return}
+ const key=u.id+':'+k;if(!run||run.key!==key)startSheet(sh,key);
+ const all=run.ok.every(Boolean);
+ app.innerHTML=top+`<div class="card explain">${esc(sh.explain)}</div>
+ <div class="card">${sh.items.map((it,i)=>{const st=run.checked?(run.ok[i]?'ok':'bad'):'';const fb=run.checked&&!run.ok[i]?(run.wrong[i]>=2?`সঠিক উত্তর: ${esc(it[1][0])}। এটা দেখে নিজে লেখো।`:`আবার চেষ্টা করো${it[2]?' · ইঙ্গিত: '+esc(it[2]):''}`):run.ok[i]?'✓ ঠিক':'';
+ const field=it[3]?`<div class="choice">${it[3].map(o=>`<button data-q="${i}" data-c="${esc(o)}" class="${run.ans[i]===o?(run.checked?(run.ok[i]?'ok':'bad'):'on'):''}" ${run.ok[i]?'disabled':''}>${esc(o)}</button>`).join('')}</div>`:`<input id="a${i}" class="jp" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(run.ans[i])}" ${run.ok[i]?'readonly':''} placeholder="উত্তর (かな বা romaji)">`;
+ return`<div class="q ${st}"><span class="n">${bnNum(i+1)}</span><div><div class="p jp">${esc(it[0])}</div>${field}</div>${fb?`<div class="fb">${fb}</div>`:''}</div>`}).join('')}</div>
+ ${all?`<div class="card"><b>১০০% ঠিক! 🎉</b> <span class="mute">প্রথমবারে ${bnNum(Math.round(100*run.first))}%</span><div class="row" style="margin-top:10px">${nextBtn(u,k)}</div></div>`:`<div class="row"><button class="red" id="chk">চেক করো</button>${run.checked?`<span class="mute">${bnNum(run.ok.filter(Boolean).length)}/${bnNum(sh.items.length)} ঠিক · ভুলগুলো ঠিক না হলে পরের শিট খুলবে না</span>`:''}</div>`}`}
+function nextBtn(u,k){if(k+1<u.need&&(S.prog[u.id]||0)>k)return`<button class="red" id="nk">পরের শিট</button>`;const n=UNITS[UNITS.indexOf(u)+1];if(unitDone(u)&&n)return`<button class="red" data-u="${n.id}">${n.lv!==u.lv?'লেভেল '+bnNum(n.lv)+' শুরু করো':'পরের অধ্যায়'}</button>`;if(!n&&unitDone(u))return'<b>সব ১৫টা লেভেল শেষ! おめでとう！</b>';return`<button class="alt" id="back">সব লেভেল</button>`}
+function lessonMap(){const ci=curIdx(),doneN=UNITS.filter(unitDone).length;
+ app.innerHTML=`<h2>পাঠ · ১৫টা লেভেল</h2><p class="mute">একটা অধ্যায় শেষ না হলে পরেরটা খুলবে না। প্রতিটা শিটে ১০০% ঠিক হতে হবে।</p>
+ <div class="card"><div class="row" style="justify-content:space-between"><b>মোট অগ্রগতি</b><span class="mute">${bnNum(doneN)}/${bnNum(UNITS.length)} অধ্যায়</span></div><div class="bar" style="margin-top:8px"><i style="width:${100*doneN/UNITS.length}%"></i></div>${ci<UNITS.length?`<button class="red" style="margin-top:12px" data-u="${UNITS[ci].id}">চালিয়ে যাও: লেভেল ${bnNum(UNITS[ci].lv)} · ${esc(UNITS[ci].t)}</button>`:''}</div>
+ ${LV.map((lv,i)=>{const us=lv.u,d=us.filter(unitDone).length,all=d===us.length,curL=!all&&us.some(u=>UNITS.indexOf(u)===ci),lock=!all&&!curL;
+ return`<details class="card lvl" ${curL?'open':''}><summary><span class="lvn">${all?'✓':lock?'🔒':bnNum(i+1)}</span><span class="grow"><b>লেভেল ${bnNum(i+1)} · ${esc(lv.n)}</b><br><span class="mute">${esc(lv.j)} · ${bnNum(d)}/${bnNum(us.length)} অধ্যায়</span></span></summary>
+ ${us.map((u,k)=>{const ok=unitDone(u),now=UNITS.indexOf(u)===ci,lk=!ok&&!now;return`<button class="unit ${ok?'ok':now?'now':''}" data-u="${u.id}" ${lk?'aria-disabled="true"':''}><span>${ok?'✓':now?'▶':'🔒'}</span><span class="grow">${bnNum(k+1)}. ${esc(u.t)}</span><span class="mute">${bnNum(Math.min(S.prog[u.id]||0,u.need))}/${bnNum(u.need)}</span></button>`}).join('')}</details>`}).join('')}`}
+function check(){const sh=run.sh,{u,k}=sel;run.tries++;sh.items.forEach((it,i)=>{if(run.ok[i])return;const v=it[3]?run.ans[i]:(($('a'+i)||{}).value||'');run.ans[i]=v;if(v&&it[1].some(a=>eq(a,v)))run.ok[i]=true;else run.wrong[i]++});
+ if(run.tries===1)run.first=run.ok.filter(Boolean).length/sh.items.length;run.checked=true;
+ if(run.ok.every(Boolean)){const cur=UNITS.indexOf(u)===curIdx();S.done.push({id:u.id+':'+k,title:sh.title,date:today(),score:Math.round(100*run.first),tries:run.tries});
+  if(cur&&k===(S.prog[u.id]||0)){S.prog[u.id]=k+1;if(unitDone(u)){const n=UNITS[UNITS.indexOf(u)+1];toast(u.test?'লেভেল '+bnNum(u.lv)+' পাস! 🎉 লেভেল '+bnNum(u.lv+1)+' খুলে গেছে':'অধ্যায় শেষ! পরের অধ্যায় খুলে গেছে 🔓')}}
+  mark('sheet')}
+ render()}
+// Words (SRS)
+let wq=null,wshow=false;
+function allVocab(){return VOCAB.concat(S.extra)}
+function queue(){const t=today(),out=[];if(S.newDay.date!==t)S.newDay={date:t,n:0};
+ for(const w of allVocab()){const s=S.words[w[0]];if(s&&s.due<=t)out.push(w)}
+ let room=NEW_PER_DAY-S.newDay.n;for(const w of allVocab()){if(room<=0)break;if(!S.words[w[0]]){out.push(w);room--}}return out}
+function words(){if(!wq||!wq.length)wq=queue();const w=wq[0];
+ if(!w){app.innerHTML=`<h2>শব্দ রিভিউ</h2><div class="card"><p><b>আজকের সব কার্ড শেষ! 👏</b></p><p class="mute">কাল আবার নতুন ও পুরনো শব্দ আসবে। একই শব্দ ১, ৩, ৭, ১৪ আর ৩০ দিন পর ফিরে আসে, তাই আর ভুলবে না।</p>${allVocab().every(v=>S.words[v[0]])&&sample?`<button class="alt" id="morew">Claude দিয়ে ১৫টা নতুন N4 শব্দ যোগ করো</button><p class="mute" id="ms"></p>`:''}</div>`;return}
+ const s=S.words[w[0]],isNew=!s;
+ app.innerHTML=`<h2>শব্দ রিভিউ</h2><p class="mute">বাকি ${bnNum(wq.length)}টা${isNew?' · নতুন শব্দ':''}</p>
+ <div class="card flash"><div class="big">${esc(w[0])}</div>${wshow?`<div class="kana jp">${esc(w[1])}</div><div class="bn">${esc(w[2])}</div>`:`<p class="mute">পড়া আর অর্থ মনে মনে বলো, তারপর দেখো।</p>`}
+ <div class="row" style="justify-content:center;margin-top:14px"><button class="alt" id="say">🔊 শোনো</button>${wshow?'':'<button id="flip">উত্তর দেখো</button>'}</div></div>
+ ${wshow?`<div class="row" style="justify-content:center"><button class="alt" id="forgot">ভুলে গেছি</button><button class="red" id="knew">মনে ছিল</button></div>`:''}`}
+function grade(ok){const w=wq.shift(),t=today();let s=S.words[w[0]];
+ if(!s){s=S.words[w[0]]={box:0,due:t};S.newDay.n++}
+ if(ok){s.box=Math.min(s.box+1,6);s.due=addDays(t,IV[s.box])}else{s.box=0;s.due=t;wq.push(w)}
+ wshow=false;mark('words');render()}
+async function moreWords(){const ms=$('ms'),b=$('morew');b.disabled=true;ms.textContent='Claude শব্দ খুঁজছে…';
+ try{const have=allVocab().map(v=>v[0]).join('、');const r=await sample.json(`List 15 useful JLPT N4 Japanese words for daily life in Japan, not in this list: ${have}. Return only JSON array: [["kanji or word","hiragana reading","short Bengali meaning"]]`,{modelTier:'quick'});
+  const add=(Array.isArray(r)?r:[]).filter(x=>Array.isArray(x)&&x.length>=3&&!S.words[x[0]]).slice(0,15).map(x=>[String(x[0]),String(x[1]),String(x[2])]);
+  if(!add.length)throw 0;S.extra.push(...add);S.newDay.n=Math.max(0,S.newDay.n-add.length);save();wq=null;render()}
+ catch(e){ms.textContent='যোগ করা গেল না, পরে চেষ্টা করো।';b.disabled=false}}
+
+// Listening
+let lq=null;
+function newL(){const x=LISTEN[Math.random()*LISTEN.length|0];lq={x,opts:shuffle([x[1],x[2],x[3]]),pick:null,shown:false}}
+function listen(){if(!lq)newL();const {x,opts,pick}=lq;
+ app.innerHTML=`<h2>শোনার অনুশীলন</h2><p class="mute">আজ ${bnNum(day().listen)}/৫ · আগে লেখা না দেখে শোনো, তারপর অর্থ বাছো।</p>
+ <div class="card"><div class="row"><button class="red" id="play">🔊 শোনো</button><button class="alt" id="slow">🐢 ধীরে</button><button class="alt" id="txt">${lq.shown?'লেখা লুকাও':'লেখা দেখো'}</button></div>
+ ${lq.shown||pick?`<p class="jp" style="font-size:22px;margin:14px 0 0">${esc(x[0])}</p>`:''}
+ <div class="choice">${opts.map((o,i)=>`<button data-o="${i}" class="${pick!==null?(o===x[1]?'ok':i===pick?'bad':''):''}">${esc(o)}</button>`).join('')}</div>
+ ${pick!==null?`<p>${opts[pick]===x[1]?'✓ ঠিক!':'✗ ঠিক উত্তর সবুজ রঙে দেখানো আছে।'} এবার অডিওর সাথে সাথে নিজেও ৩ বার বলো (শ্যাডোয়িং)।</p><button id="nl">পরের বাক্য</button>`:''}</div>`}
+
+// Speaking
+let chat={scene:SCENES[0],msgs:[],busy:false};
+function parseAI(t){const g=k=>(t.match(new RegExp('^'+k+':\\s*(.*)$','m'))||[])[1]||'';return{jp:g('JP')||t,kana:g('KANA'),bn:g('BN'),fix:g('FIX')}}
+function speakV(){
+ app.innerHTML=`<h2>কথা বলা</h2><p class="mute">একটা পরিস্থিতি বাছো। জাপানিতে উত্তর দাও (かな বা romaji)। Claude ভুল ধরিয়ে দেবে।</p>
+ <div class="chips">${SCENES.map(s=>`<button data-sc="${esc(s)}" class="${s===chat.scene?'on':''}">${esc(s)}</button>`).join('')}</div>
+ <h2 style="font-size:19px">অনুশীলনের সংলাপ</h2><p class="mute">প্রতিটা লাইন 🔊 চেপে শোনো, তারপর নিজে জোরে ৩ বার বলো। "あなた" এর লাইনগুলো তোমার।</p>
+ <div class="card">${(DIALOGS[chat.scene]||[]).map((l,i)=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap"><b style="flex:none;width:52px" class="jp ${l[0]==='あなた'?'':'mute'}">${esc(l[0])}</b><div style="flex:1"><div class="jp" style="font-size:18px">${esc(l[1])}</div><div class="mute">${esc(l[2])}</div></div><button class="alt" data-dl="${i}" style="flex:none;padding:0 12px">🔊</button></div>`).join('')}</div>
+ <h2 style="font-size:19px">Claude এর সাথে মুক্ত রোল-প্লে</h2>
+ ${!sample?`<div class="card mute">মুক্ত রোল-প্লে Claude অ্যাপে খুললে চলে। উপরের সংলাপগুলো সবসময় চলবে।</div>`:`
+ <div class="chat">${chat.msgs.map((m,i)=>m.role==='user'?`<div class="msg me jp">${esc(m.content)}</div>`:(p=>`<div class="msg ai"><div class="jp" style="font-size:19px">${esc(p.jp)}</div>${p.kana?`<div class="jp mute">${esc(p.kana)}</div>`:''}${p.bn?`<div>${esc(p.bn)}</div>`:''}${p.fix&&!/^ঠিক/.test(p.fix)?`<div class="fix">✎ ${esc(p.fix)}</div>`:''}<button class="alt" data-say="${i}" style="margin-top:6px;min-height:36px">🔊</button></div>`)(parseAI(m.content))).join('')}
+ ${chat.busy?'<div class="msg ai mute">লিখছে…</div>':''}</div>
+ ${chat.msgs.length?`<div class="row"><input id="say_in" class="jp" placeholder="তোমার উত্তর…" autocomplete="off" style="flex:1 1 200px">${dict?'<button class="alt" id="mic" aria-label="মুখে বলো">🎤</button>':''}<button class="red" id="send">পাঠাও</button></div><p><button class="alt" id="restart">নতুন করে শুরু</button></p>`:`<button class="red" id="begin">শুরু করো</button>`}`}`}
+async function talk(userText){if(chat.busy)return;
+ const sys=`You are a friendly Japanese conversation partner for a Bengali-speaking learner (passed JLPT N5, studying N4, weak listening and speaking). Role-play this scene: "${chat.scene}". You play the other person (shop clerk, station staff, colleague, etc.). Use only simple N5-N4 Japanese, 1-2 short sentences, and end with something the learner must answer.
+Reply in EXACTLY these 4 lines:
+JP: <your Japanese line>
+KANA: <same line all in hiragana/katakana>
+BN: <Bengali translation>
+FIX: <if the learner's last message had a mistake: the natural corrected Japanese + a short Bengali reason; otherwise write ঠিক আছে>
+The learner may write in romaji; treat it as Japanese.`;
+ if(userText){chat.msgs.push({role:'user',content:userText});mark('speak')}
+ chat.busy=true;render();
+ const msgs=[{role:'user',content:sys+'\n\nStart the scene now.'}].concat(chat.msgs.length&&chat.msgs[0].role==='assistant'?chat.msgs:chat.msgs);
+ try{const r=await sample(msgs,{cache:false,modelTier:'default'});chat.msgs.push({role:'assistant',content:r.text||''})}
+ catch(e){toast(e&&e.code==='rate_limited'?'একটু পরে আবার চেষ্টা করো':'উত্তর আনা গেল না')}
+ chat.busy=false;render();const i=$('say_in');if(i)i.focus()}
+
+// ---------- Events ----------
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-go]');if(!t)return;
+ if(t.dataset.v){if(t.dataset.v==='sheet'&&view==='sheet'){sel=null;run=null}return go(t.dataset.v)}
+ if(t.dataset.go){e.preventDefault();return go(t.dataset.go)}
+ const id=t.id;
+ if(id==='chk')return check();
+ if(id==='back'){sel=null;run=null;render();return scrollTo(0,0)}
+ if(id==='nk'){sel.k++;run=null;render();return scrollTo(0,0)}
+ if(t.dataset.u){const u=UNITS.find(x=>x.id===t.dataset.u);if(u)openUnit(u);return}
+ if(t.dataset.k!==undefined){sel.k=+t.dataset.k;run=null;return render()}
+ if(t.dataset.q!==undefined&&run){const i=+t.dataset.q;if(!run.ok[i]){run.ans[i]=t.dataset.c;run.checked=false;render()}return}
+ if(id==='flip'){wshow=true;return render()}
+ if(id==='say'&&wq&&wq[0])return speak(wq[0][1]);
+ if(id==='knew')return grade(true);
+ if(id==='forgot')return grade(false);
+ if(id==='morew')return moreWords();
+ if(id==='play')return speak(lq.x[0]);
+ if(id==='slow')return speak(lq.x[0],0.7);
+ if(id==='txt'){lq.shown=!lq.shown;return render()}
+ if(t.dataset.o!==undefined&&lq.pick===null){lq.pick=+t.dataset.o;mark('listen');return render()}
+ if(id==='nl'){newL();return render()}
+ if(t.dataset.dl!==undefined){const l=(DIALOGS[chat.scene]||[])[+t.dataset.dl];if(l){speak(l[1]);if(l[0]==='あなた')mark('speak')}return}
+ if(t.dataset.sc){chat={scene:t.dataset.sc,msgs:[],busy:false};return render()}
+ if(id==='begin'||id==='restart'){chat.msgs=[];return talk('')}
+ if(id==='send'){const v=$('say_in').value.trim();if(v)talk(v);return}
+ if(t.dataset.say!==undefined){const p=parseAI(chat.msgs[+t.dataset.say].content);return speak(p.kana||p.jp)}
+ if(id==='mic'&&dict){const inp=$('say_in');dict.onFinal(({text})=>{inp.value=(inp.value+' '+text).trim()});dict.onState(({state})=>{t.textContent=state==='listening'?'⏹':'🎤'});
+  if(t.textContent==='⏹')dict.stop().catch(()=>{});else dict.start().catch(()=>toast('মাইক চালু করা গেল না'));return}
+ if(id==='bk'){const s=JSON.stringify(S);navigator.clipboard.writeText(s).then(()=>toast('ব্যাকআপ কপি হয়েছে'),()=>{$('bt').value=s;toast('নিচের লেখাটা কপি করে রাখো')});return}
+ if(id==='rs'){try{const r=JSON.parse($('bt').value);if(r.v!==2)throw 0;S=Object.assign(blank(),r);save();head();toast('ব্যাকআপ থেকে আনা হয়েছে');render()}catch(e){toast('ব্যাকআপ ঠিক নয়')}return}
+});
+document.addEventListener('input',e=>{if(run&&/^a\d+$/.test(e.target.id))run.ans[+e.target.id.slice(1)]=e.target.value});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='say_in'){e.preventDefault();const v=e.target.value.trim();if(v)talk(v)}else if(/^a\d+$/.test(e.target.id)){e.preventDefault();const n=$('a'+(+e.target.id.slice(1)+1));if(n)n.focus();else check()}});
+
+const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)||h==='stats')view=h;
+head();render();
+}
+</script>
+</body>
+</html>
